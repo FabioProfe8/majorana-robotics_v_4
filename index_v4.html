@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Majorana Robotics Lab</title>
+<meta name="claude:search" content="Telecomando web Bluetooth per robot didattici con scheda BQ Zum e modulo HM-10. Ha joypad a 8 direzioni, modalità Sumo con conto alla rovescia, segui-linea, labirinto e segui-mano. Tema scuro blu notte con accenti ciano e arancio.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{
+  --bg:#08101f;--panel:#111d32;--hi:#1a2a46;--line:#2a3c5b;
+  --cy:#00e5ff;--or:#ff982e;--red:#ff414d;--gr:#35e6a1;
+  --tx:#edf4ff;--mu:#91a2bd;
+  color-scheme:dark;box-sizing:border-box;
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{width:100%;height:100%;height:100dvh;margin:0;background:var(--bg);overflow:hidden}
+body{
+  display:flex;flex-direction:column;color:var(--tx);
+  font:500 15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+header{flex:none;background:linear-gradient(180deg,#14223a,var(--panel));border-bottom:1px solid var(--line);padding:9px 13px 8px}
+.topline{display:flex;align-items:center;gap:10px;min-width:0}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.logo{width:34px;height:34px;flex:none;border:1.5px solid var(--cy);border-radius:10px;display:grid;place-items:center;font-size:19px;background:#00e5ff12}
+.brand b{display:block;font-size:13px;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;color:var(--mu);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row{display:flex;gap:8px;margin-top:8px;align-items:center}
+.pill{flex:1;min-width:0;height:42px;background:#08101f;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;gap:9px;padding:0 11px}
+.led{width:10px;height:10px;flex:none;border-radius:50%;background:var(--red);box-shadow:0 0 9px #ff414d88}
+.pill.on .led{background:var(--gr);box-shadow:0 0 10px #35e6a188}
+.pill.on #st{color:var(--gr)}
+.pill.busy .led{background:var(--cy);box-shadow:0 0 10px #00e5ff88}
+#st{display:block;font-weight:800;font-size:13px;color:var(--red);line-height:1.15}
+#nm{display:block;color:var(--mu);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48vw}
+.stop{height:42px;min-width:86px;padding:0 15px;background:var(--red);color:white;border-radius:12px;font-weight:950;font-size:14px;letter-spacing:.7px;box-shadow:0 3px 0 #a51f2b}
+.stop:active{transform:translateY(2px);box-shadow:0 1px 0 #a51f2b}
+.chips{display:flex;gap:7px;margin-top:7px;align-items:center;color:var(--mu);font-size:11px}
+.chip{min-height:29px;border:1px solid var(--line);border-radius:10px;padding:4px 11px;color:var(--tx);font-size:11px;font-weight:750;background:#0b1528}
+.chip.sel{border-color:var(--cy);color:var(--cy);background:#00e5ff18}
+.chips .cerca{margin-left:auto;color:var(--cy);font-weight:800;padding:5px 8px}
+#diag{border:1px solid var(--line);border-radius:9px;color:var(--mu);font-size:10px;padding:5px 8px}
+#tx{display:none;margin-top:6px;color:var(--mu);font-size:10px;overflow-wrap:anywhere}
+#tx.show{display:block}
+main{flex:1;min-height:0;min-width:0;position:relative;overflow:hidden}
+.pg{position:absolute;inset:0;display:none;flex-direction:column;padding:12px 16px;overflow:auto;overscroll-behavior:contain}
+.pg.act{display:flex}
+#p0{padding:7px 10px 8px;overflow:hidden}
+.game-status{display:flex;justify-content:center;align-items:center;min-height:22px;flex:none}
+#warn{display:none;color:var(--or);font-size:11px;font-weight:700;text-align:center;padding:3px 10px;border:1px solid #ff982e55;background:#ff982e12;border-radius:20px}
+.pad{flex:1;min-height:0;display:grid;place-items:center;padding:2px 0;container-type:size}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(7px,1.8vmin,13px);width:min(88vw,46dvh,430px);width:min(100cqw,100cqh,430px);max-width:100%;margin:auto}
+.j{aspect-ratio:1;min-width:0;background:linear-gradient(145deg,#203452,#172640);border:1.5px solid #00e5ff78;border-radius:clamp(13px,3vw,23px);color:var(--cy);font-size:clamp(29px,7vmin,43px);font-weight:650;display:grid;place-items:center;touch-action:none;box-shadow:inset 0 1px 0 #ffffff0d,0 5px 14px #0004;transition:background .07s,transform .07s,border-color .07s}
+.j.p{background:var(--cy);border-color:#b8faff;color:#06111e;box-shadow:0 0 26px #00e5ff99;transform:scale(.94)}
+.ctr{background:#101d31;border:1.5px solid #344966;border-radius:50%;aspect-ratio:1;color:#6d829f;display:grid;place-items:center;font-size:clamp(25px,6vmin,35px)}
+h2{margin:0;font-size:21px;letter-spacing:.2px}
+.sub{color:var(--mu);font-size:13px;margin:4px 0 0}
+.ring{position:relative;width:min(56vw,34dvh,260px);aspect-ratio:1;margin:auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:12}.ring .bg{stroke:var(--line)}.ring .fg{stroke:var(--or);stroke-linecap:round;stroke-dasharray:628.3;stroke-dashoffset:628.3}
+.mid{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;text-align:center;color:var(--mu)}
+.mid b{font-size:clamp(62px,16vw,92px);line-height:1;color:var(--or);font-variant-numeric:tabular-nums}
+.mid span{font-size:18px;font-weight:800}
+.big{width:100%;min-height:54px;border-radius:14px;font-weight:850;font-size:15px;margin-top:9px}
+.go{background:var(--or);color:#111827}.go:disabled{background:var(--hi);color:var(--mu)}
+.no{border:1.5px solid var(--red);color:#ff737c;background:#ff414d0b}
+.card{display:flex;gap:13px;align-items:center;width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px;margin-top:11px;min-height:76px}
+.card i{font-style:normal;width:48px;height:48px;border-radius:13px;background:var(--hi);display:grid;place-items:center;font-size:25px;flex:none}
+.card b{font-size:16px;display:block}.card small{color:var(--mu);font-size:12px;display:block;margin-top:2px}
+.card.on{border:2px solid var(--cy);background:#00e5ff15;box-shadow:0 0 18px #00e5ff24}.card.on i{background:var(--cy);color:#08101f}
+.card em{display:none;color:var(--cy);font-style:normal;font-weight:800;font-size:11px;margin-top:3px}.card.on em{display:block}
+nav{display:flex;flex:none;background:var(--panel);border-top:1px solid var(--line);padding:3px 8px;min-height:55px}
+nav button{flex:1;min-width:0;border-radius:11px;padding:4px 0 3px;color:var(--mu);font-size:10px;font-weight:700}
+nav button span{display:block;font-size:20px;line-height:1.15;margin-bottom:2px}
+nav button.act{color:var(--cy);background:#00e5ff10}
+#toast{position:fixed;z-index:10;left:14px;right:14px;bottom:calc(68px + env(safe-area-inset-bottom,0px));background:#1b2b47;border:1px solid #3b5275;border-radius:12px;padding:11px 13px;display:none;box-shadow:0 8px 30px #0008;font-size:13px}
+button:focus-visible{outline:2px solid white;outline-offset:3px}
+@media (orientation:landscape) and (max-height:600px){
+  header{padding:5px 12px}
+  .logo{width:29px;height:29px;font-size:16px}
+  .brand b{font-size:12px}.brand small{font-size:9px}
+  .row{margin-top:5px}.pill,.stop{height:35px}
+  .chips{margin-top:4px}.chip{min-height:25px;padding:2px 9px}
+  nav{min-height:45px;padding-top:1px;padding-bottom:1px}
+  nav button{font-size:9px}nav button span{font-size:17px}
+  #p0{padding:3px 8px}
+  .grid{width:min(70dvh,55vw,430px);width:min(100cqw,100cqh,430px);gap:7px}
+  .game-status{position:absolute;top:2px;left:0;right:0;z-index:2;min-height:0;pointer-events:none}
+  .j{font-size:clamp(24px,6vh,36px);border-radius:13px}
+  .pad{padding:0}
+  .ring{width:min(45vh,230px)}
+}
+@media (min-width:700px){
+  header{padding:12px 22px 10px}
+  .logo{width:40px;height:40px;font-size:22px}
+  .brand b{font-size:16px}.brand small{font-size:11px}
+  .pill,.stop{height:48px}
+  .chips{font-size:13px}.chip{font-size:12px;min-height:34px}
+  .grid{width:min(48dvh,500px);width:min(100cqw,100cqh,500px);gap:13px}
+  .j{font-size:clamp(36px,5vmin,50px)}
+  #p0{padding:10px 18px}
+  nav{min-height:62px}
+  nav button{font-size:12px}nav button span{font-size:23px}
+}
+@media (max-height:500px) and (orientation:portrait){
+  header{padding:4px 9px}
+  .logo{width:27px;height:27px;font-size:15px}
+  .brand b{font-size:11px}.brand small{display:none}
+  .row{margin-top:4px}.pill,.stop{height:33px}
+  .chips{margin-top:3px}.chip{min-height:23px;padding:1px 8px}
+  nav{min-height:43px}
+  nav button span{font-size:16px}
+  .grid{width:min(82vw,42dvh,360px);width:min(100cqw,100cqh,360px);gap:6px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="topline">
+    <div class="brand"><div class="logo">🤖</div><div><b>MAJORANA ROBOTICS LAB</b><small>I.I.S. E. Majorana · Cesano Maderno</small></div></div>
+    <button id="diag" type="button" aria-expanded="false">DIAGNOSTICA v4</button>
+  </div>
+  <div class="row">
+    <div class="pill" id="pill"><span class="led"></span><div style="min-width:0"><span id="st">Disconnesso</span><span id="nm">Seleziona il robot o cerca</span></div></div>
+    <button class="stop" id="stop" type="button" aria-label="Arresto di emergenza">■ STOP</button>
+  </div>
+  <div class="chips"><span>ROBOT</span><button class="chip" data-n="Sumo_1" type="button">SUMO 1</button><button class="chip" data-n="Sumo_2" type="button">SUMO 2</button><button class="cerca" id="cerca" type="button">⌕ CERCA</button></div>
+  <div id="tx" role="status" aria-live="polite">TX: in attesa</div>
+</header>
+<main>
+  <section class="pg act" id="p0" aria-label="Controllo manuale">
+    <div class="game-status"><div id="warn">Collega un robot per attivare i comandi</div></div>
+    <div class="pad"><div class="grid" id="grid" aria-label="Joypad a otto direzioni"></div></div>
+  </section>
+  <section class="pg" id="p1">
+    <h2>Sumo</h2><p class="sub">Il robot aspetta 5 secondi, poi combatte da solo.</p>
+    <div class="pad"><div class="ring"><svg viewBox="0 0 220 220"><circle class="bg" cx="110" cy="110" r="100"/><circle class="fg" id="fg" cx="110" cy="110" r="100"/></svg><div class="mid" id="mid"><span>Pronto</span></div></div></div>
+    <button class="big go" id="avvia">▶ AVVIA SUMO (Countdown 5s)</button>
+    <button class="big no" id="annulla">STOP / ANNULLA</button>
+  </section>
+  <section class="pg" id="p2">
+    <h2>Modalità autonome</h2><p class="sub">Tocca una missione per avviarla.</p>
+    <button class="card" data-c="2"><i>〰️</i><div><b>Segui-linea</b><small>Segue una linea nera sul pavimento con i 3 sensori a infrarossi.</small><em>In esecuzione</em></div></button>
+    <button class="card" data-c="3"><i>🧭</i><div><b>Labirinto</b><small>Esce da un labirinto tenendo il muro a sinistra, con gli ultrasuoni.</small><em>In esecuzione</em></div></button>
+    <button class="card" data-c="4"><i>✋</i><div><b>Segui-mano</b><small>Mantiene la distanza da una mano o da un oggetto davanti al robot.</small><em>In esecuzione</em></div></button>
+    <div style="flex:1"></div>
+    <button class="big go" id="interrompi">INTERROMPI MISSIONE</button>
+  </section>
+</main>
+<nav><button class="act" data-t="0"><span>⚽</span>Calcio</button><button data-t="1"><span>🥊</span>Sumo</button><button data-t="2"><span>🤖</span>Autonome</button></nav>
+<div id="toast"></div>
+<script>
+// CORREZIONE 1: UUID completi (Bluefy non accetta i numeri corti 0xFFE0 / 0xFFE1)
+const SERV = "0000ffe0-0000-1000-8000-00805f9b34fb", CHR = "0000ffe1-0000-1000-8000-00805f9b34fb";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+let dev = null, ch = null, q = Promise.resolve(), modo = "0", tab = 0, t0 = null, tmr = null;
+
+function toast(m) { const t = $("#toast"); t.textContent = m; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", 4000); }
+function stato(s, nome) {
+  $("#pill").className = "pill " + s;
+  $("#st").textContent = s === "on" ? "Connesso" : s === "busy" ? "Connessione in corso…" : "Disconnesso";
+  $("#nm").textContent = s === "on" ? nome : s === "busy" ? "Scegli il robot nell’elenco" : "Scegli Sumo_1, Sumo_2 o cerca";
+  $("#warn").style.display = s === "on" ? "none" : "block";
+  $$(".chip").forEach(c => c.classList.toggle("sel", s === "on" && c.dataset.n === nome));
+}
+
+// Invia un solo carattere. Su iPhone/Bluefy preferisce la scrittura
+// CON risposta quando la caratteristica la supporta: evita di saturare
+// la coda BLE e permette di intercettare gli errori di trasmissione.
+function scrivi(c) {
+  if (!ch) return false;
+  const target = ch;
+  const b = new TextEncoder().encode(c);
+
+  q = q.then(async () => {
+    if (target !== ch) return; // ignora scritture rimaste in coda dopo la disconnessione
+
+    const p = target.properties || {};
+    if (p.write && typeof target.writeValueWithResponse === "function") {
+      await target.writeValueWithResponse(b);
+    } else if (p.write && typeof target.writeValue === "function") {
+      await target.writeValue(b); // fallback per implementazioni Web Bluetooth meno recenti
+    } else if (p.writeWithoutResponse && typeof target.writeValueWithoutResponse === "function") {
+      await target.writeValueWithoutResponse(b);
+    } else if (typeof target.writeValue === "function") {
+      await target.writeValue(b);
+    } else {
+      throw new Error("La caratteristica BLE non espone una funzione di scrittura.");
+    }
+
+    const tx = $("#tx");
+    if (tx) tx.textContent = "TX OK: " + c + "  ·  " + new Date().toLocaleTimeString();
+  }).catch(err => {
+    const tx = $("#tx");
+    if (tx) tx.textContent = "ERRORE TX: " + (err && (err.message || err.name) || "scrittura BLE");
+    toast("Invio Bluetooth non riuscito: " + (err && (err.message || err.name) || "errore sconosciuto"));
+  });
+
+  segna(c);
+  return true;
+}
+function segna(c) {
+  if (c === "M") { modo = "0"; fermaConto(); }
+  else if ("01234".includes(c)) { modo = c; if (c === "1") avviaConto(); else fermaConto(); }
+  $$(".card").forEach(k => k.classList.toggle("on", !!ch && k.dataset.c === modo));
+}
+function ferma() { scrivi("M"); setTimeout(() => scrivi("M"), 80); }   // due volte: un pacchetto potrebbe perdersi
+
+async function connetti(nome) {
+  if (!navigator.bluetooth) { toast("Questo browser non supporta il Bluetooth. Su iPhone usa Bluefy, su Android Chrome."); return; }
+  try {
+    stato("busy");
+    dev = await navigator.bluetooth.requestDevice(nome ? { filters: [{ name: nome }], optionalServices: [SERV] } : { acceptAllDevices: true, optionalServices: [SERV] });
+    const n = dev.name || "HM-10";
+    dev.addEventListener("gattserverdisconnected", () => { ch = null; fermaConto(); modo = "0"; stato("off"); toast("Connessione persa con " + n + "."); });
+    const srv = await dev.gatt.connect();
+    ch = await (await srv.getPrimaryService(SERV)).getCharacteristic(CHR);
+    const pr = ch.properties || {};
+    $("#tx").textContent = "BLE pronto · write: " + !!pr.write + " · writeWithoutResponse: " + !!pr.writeWithoutResponse;
+    stato("on", n); modo = "0"; if (tab === 0) scrivi("0");
+  } catch (e) {
+    ch = null; stato("off");
+    // CORREZIONE 2: mostra sempre un testo, anche se e.message è vuoto
+    toast(e.name === "NotFoundError" ? "Nessun robot scelto." : "Connessione non riuscita: " + (e.message || e.name || String(e)));
+  }
+}
+async function scollega() { if (dev && dev.gatt.connected) dev.gatt.disconnect(); }
+
+// Joypad: alla pressione invia il comando (ripetuto ogni 200 ms).
+// Al rilascio invia M. Non usa setPointerCapture(), che su alcune
+// versioni di WebView iOS può interrompere l'handler prima dell'invio.
+const tasti = [["A","↖"],["U","↑"],["F","↗"],["L","↺"],["","◎"],["R","↻"],["C","↙"],["D","↓"],["E","↘"]];
+tasti.forEach(([c, s]) => {
+  const e = document.createElement("button");
+  if (!c) { e.className = "ctr"; e.textContent = s; $("#grid").append(e); return; }
+  e.className = "j"; e.textContent = s;
+  e.setAttribute("aria-label", {A:"Curva avanti sinistra",U:"Avanti",F:"Curva avanti destra",L:"Ruota a sinistra",R:"Ruota a destra",C:"Curva indietro sinistra",D:"Indietro",E:"Curva indietro destra"}[c]);
+  let rip = null, pointerId = null;
+
+  const giu = ev => {
+    ev.preventDefault();
+    if (!ch || rip) return;
+    pointerId = (ev.pointerId !== undefined) ? ev.pointerId : null;
+    e.classList.add("p");
+    if (navigator.vibrate) navigator.vibrate(10);
+    scrivi(c);
+    rip = setInterval(() => scrivi(c), 200);
+  };
+
+  const su = ev => {
+    if (!rip) return;
+    if (ev && pointerId !== null && ev.pointerId !== undefined && ev.pointerId !== pointerId) return;
+    clearInterval(rip);
+    rip = null;
+    pointerId = null;
+    e.classList.remove("p");
+    ferma();
+  };
+
+  e.addEventListener("pointerdown", giu);
+  document.addEventListener("pointerup", su);
+  document.addEventListener("pointercancel", su);
+  e.addEventListener("contextmenu", ev => ev.preventDefault());
+  $("#grid").append(e);
+});
+
+// Sumo: conto alla rovescia di 5 secondi sincronizzato con l’invio di '1'
+function avviaConto() { t0 = Date.now(); clearInterval(tmr); tmr = setInterval(disegna, 80); disegna(); }
+function fermaConto() { clearInterval(tmr); tmr = null; t0 = null; disegna(); }
+function disegna() {
+  const fg = $("#fg"), mid = $("#mid"), go = $("#avvia");
+  if (t0 === null) { fg.style.strokeDashoffset = 628.3; mid.innerHTML = "<span>Pronto</span>"; go.disabled = false; return; }
+  const s = (Date.now() - t0) / 1000; go.disabled = true;
+  if (s < 5) { fg.style.stroke = "var(--or)"; fg.style.strokeDashoffset = 628.3 * (s / 5); mid.innerHTML = "<b>" + Math.ceil(5 - s) + "</b><span style='font-size:14px'>Partenza tra</span>"; }
+  else { fg.style.stroke = "var(--gr)"; fg.style.strokeDashoffset = 0; mid.innerHTML = "<span style='color:var(--gr)'>⚡ In gara</span>"; clearInterval(tmr); }
+}
+
+// Pannello diagnostico: nascosto durante l'uso normale per lasciare spazio ai comandi.
+$("#diag").onclick = () => {
+  const tx = $("#tx");
+  const open = !tx.classList.contains("show");
+  tx.classList.toggle("show", open);
+  $("#diag").setAttribute("aria-expanded", String(open));
+};
+
+// Eventi dell’interfaccia
+$$(".chip").forEach(c => c.onclick = () => (ch && c.classList.contains("sel")) ? scollega() : connetti(c.dataset.n));
+$("#cerca").onclick = () => connetti();
+$("#stop").onclick = () => { navigator.vibrate && navigator.vibrate(60); ferma(); };
+$("#annulla").onclick = $("#interrompi").onclick = ferma;
+$("#avvia").onclick = () => ch ? scrivi("1") : toast("Collega prima un robot.");
+$$(".card").forEach(k => k.onclick = () => ch ? scrivi(k.dataset.c) : toast("Collega prima un robot."));
+$$("nav button").forEach(b => b.onclick = () => {
+  tab = +b.dataset.t;
+  $$("nav button").forEach(x => x.classList.toggle("act", x === b));
+  $$(".pg").forEach((p, i) => p.classList.toggle("act", i === tab));
+  if (tab === 0) scrivi("0");                       // la scheda Calcio attiva la modalità manuale
+});
+document.addEventListener("visibilitychange", () => { if (document.hidden && ch) ferma(); });  // sicurezza
+stato("off");
+</script>
+</body>
+</html>
